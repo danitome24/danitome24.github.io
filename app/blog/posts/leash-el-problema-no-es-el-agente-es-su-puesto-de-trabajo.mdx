@@ -1,0 +1,74 @@
+---
+title: "El problema no es tu agente de código, es su puesto de trabajo"
+publishedAt: "2026-12-12"
+summary: "Tu agente de código es un junior brillante que cada mañana llega sin recordar nada. No necesita que le hables mejor. Necesita un buen puesto de trabajo. Así empieza Leash."
+category: "AI"
+---
+
+Imagina que contratas al junior más rápido que has visto nunca. Escribe código en segundos, se ha leído toda la documentación del mundo y no se queja de nada.
+
+Solo tiene un problema. Cada mañana llega a la oficina sin recordar absolutamente nada del día anterior.
+
+Ni el proyecto, ni las convenciones del equipo, ni que ayer le dijiste tres veces que los tests se lanzan con `pnpm test` y no con `npm test`.
+
+¿Qué harías? ¿Le explicarías todo de nuevo cada día, cada vez con más detalle y más paciencia? ¿O le prepararías una mesa donde todo lo que necesita ya esté ahí esperándole?
+
+Ese junior es tu agente de código.
+
+## Hablarle mejor no es la solución
+
+Cuando un agente de código falla, la reacción habitual es pelearse con el chat. Reescribir el prompt. Añadir un "IMPORTANTE" en mayúsculas. Repetirle lo mismo con otras palabras.
+
+Y a veces funciona. Hasta que abres una sesión nueva y vuelta a empezar.
+
+Si leíste [La IA no te recuerda. Esto es el contexto.](/blog/ia-no-te-recuerda-esto-es-el-contexto), ya sabes por qué. El modelo no guarda nada entre conversaciones. Cada sesión empieza en blanco y lo único que sabe es lo que hay en su contexto en ese momento.
+
+Así que el esfuerzo que pones en la conversación se evapora en cuanto la cierras. Es como dejarle instrucciones a tu junior en una pizarra que alguien borra cada noche.
+
+La pregunta no es cómo hablarle mejor. Es qué se encuentra cuando llega por la mañana.
+
+## Leash: invertir en el entorno, no en el chat
+
+[Leash](https://github.com/danitome24/leash) es el workflow que he montado para trabajar con agentes de código. Funciona con Claude Code y con cualquier agente que lea un `AGENTS.md`.
+
+La idea cabe en una frase: **el esfuerzo humano va al entorno del agente y a la revisión, no a la conversación.**
+
+Volviendo al junior, eso se traduce en dos cosas.
+
+La primera es su mesa. Un `AGENTS.md` corto que explica qué es el proyecto, dónde está cada cosa y cómo se verifica. No una enciclopedia, un índice. Lo que necesita para no perderse el primer minuto.
+
+La segunda es alguien que le diga "esto no está terminado". Pero no tú. Los tests, el linter y el CI. Si el agente intenta dar una tarea por acabada con los tests en rojo, no puede. Recibe el error y sigue trabajando.
+
+¿Por qué no basta con pedírselo? Porque las instrucciones se ignoran. Los tests en rojo, no.
+
+Y tú, ¿dónde quedas? Al principio y al final. Decides qué se construye y revisas lo que sale. Entre medias, el agente planifica, escribe el código y abre la PR. Una issue, una sesión, una PR.
+
+En los próximos posts entro en cada pieza con detalle. Hoy toca presentar el terreno de juego.
+
+## La demo: ¿a quién había que avisar?
+
+Hablar de workflows en abstracto es fácil. Demostrar que funcionan, no tanto. Por eso voy a construir una app desde cero usando Leash y documentar el proceso aquí. Es lo que prometí en el [post sobre las URLs planas](/blog/from-rest-to-flat-urls-github-stripe-style).
+
+El problema que resuelve seguro que te suena.
+
+Hay una incidencia en producción, o un mantenimiento programado de la base de datos. Alguien tiene que avisar. ¿Pero a quién? ¿Al equipo de pagos? ¿A soporte? ¿A los de la app móvil, que dependen de una API que depende de esa base de datos?
+
+Al final se manda un correo a todo el mundo, la mitad lo ignora y la persona que realmente lo necesitaba se entera por un cliente enfadado.
+
+La demo le da la vuelta. Quien publica la incidencia dice qué sistema está afectado. Cada persona se suscribe a los sistemas que le importan. Y la app sabe que si cae la base de datos, también cae todo lo que depende de ella, así que avisa a quien toca.
+
+Ojo, que esto no es nuevo. Ya existen herramientas como [Statuspage](https://www.atlassian.com/software/statuspage), [Cachet](https://cachethq.io) u [OpenStatus](https://www.openstatus.dev). Lo que aporta la demo es poner las **dependencias entre sistemas** en el centro. No solo "qué está caído", sino "a quién le afecta que esté caído".
+
+Todo el código, con sus issues y sus PRs, estará en [heads-up](https://github.com/danitome24/heads-up), el repo público de la demo.
+
+## Antes de echarle la culpa al agente
+
+La próxima vez que tu agente haga algo absurdo, antes de reescribir el prompt, pregúntate qué se encontró al llegar.
+
+¿Sabía cómo se verifica el proyecto? ¿Había algo que le impidiera decir "hecho" sin estarlo? ¿O le dejaste una mesa vacía y esperabas que adivinara el resto?
+
+Casi siempre el problema no es el agente. Es su puesto de trabajo.
+
+En el siguiente post empezamos por la mesa: qué debería leer tu agente antes de tocar una sola línea de código.
+
+Mientras tanto, cuéntame: ¿cuál es la cosa que más veces le has repetido a tu agente?
