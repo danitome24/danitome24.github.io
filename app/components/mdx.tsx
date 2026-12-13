@@ -74,6 +74,11 @@ function Code(
   const { children, ...rest } = props;
   const codeString =
     typeof children === "string" ? children : String(children || "");
+  // Fenced code blocks end with a newline; inline code does not.
+  const isBlock = codeString.includes("\n") || /language-/.test(rest.className ?? "");
+  if (!isBlock) {
+    return <code {...rest}>{children}</code>;
+  }
   const codeHTML = highlight(codeString);
   return <code dangerouslySetInnerHTML={{ __html: codeHTML }} {...rest} />;
 }
