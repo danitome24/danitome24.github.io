@@ -1,0 +1,98 @@
+---
+title: "Lo que tu agente de código debería leer antes de tocar una línea"
+publishedAt: "2026-12-13"
+summary: "Un AGENTS.md no es una enciclopedia, es un índice. Lo que tu agente de código necesita saber vive en docs/: glosario, specs y decisiones. Segundo post de la serie Leash."
+category: "AI"
+---
+
+El primer día de un junior, ¿qué le das? ¿La wiki entera de la empresa, 300 páginas impresas, y le dices "léetelo todo antes de tocar nada"?
+
+No. Le das un índice y le dices dónde buscar.
+
+Con tu agente de código deberías hacer lo mismo. Y casi nadie lo hace.
+
+En el [post anterior](/blog/leash-el-problema-no-es-el-agente-es-su-puesto-de-trabajo) te presenté a ese junior brillante que cada mañana llega sin recordar nada. Hoy toca prepararle la mesa.
+
+## El AGENTS.md que no para de crecer
+
+Seguro que te suena. El agente hace algo raro y añades una línea al `AGENTS.md`. "Usa pnpm, no npm". "Los tests van en `tests/Feature`". "No toques la migración de usuarios".
+
+Cada error, una línea más. A los dos meses tienes 600 líneas que nadie ha vuelto a leer.
+
+El problema es que tu agente sí las lee. Todas. En cada sesión.
+
+Ya vimos que [la IA no te recuerda](/blog/ia-no-te-recuerda-esto-es-el-contexto): todo lo que sabe tiene que caber en su contexto. Si lo llenas de instrucciones, la que importa hoy se pierde entre las otras 599.
+
+## Un AGENTS.md que funciona como índice
+
+En [Leash](https://github.com/danitome24/leash) el `AGENTS.md` sigue una regla muy simple: **menos de 100 líneas**. Si algo necesita más de dos o tres líneas, va a `docs/` y desde el `AGENTS.md` solo se enlaza.
+
+El de [heads-up](https://github.com/danitome24/heads-up/blob/9106694a85a02083b761948d10a34aa189de4d8f/AGENTS.md), la app de la demo, tiene 71 líneas. Qué es, dónde está cada cosa, cómo se verifica y cuándo una tarea está terminada. Y una sección que dice esto:
+
+```markdown
+## Documentation (read what's relevant BEFORE planning)
+- `docs/glossary.md` — domain terminology. Use these exact terms.
+- `docs/architecture.md` — layers, allowed dependencies, key decisions.
+- `docs/specs/` — functional specifications per module.
+- `docs/decisions/` — design decisions (ADRs).
+```
+
+Fíjate en el "what's relevant". Esto tiene nombre: **progressive disclosure**, o revelar la información poco a poco. Viene del diseño de interfaces. Un buen formulario no te enseña 40 campos de golpe. Te enseña los cinco básicos y un botón de "opciones avanzadas".
+
+Con un agente funciona en capas. El `AGENTS.md` se carga siempre, así que tiene que ser pequeño. Lo de `docs/` solo lo abre cuando la tarea lo pide. Si hoy toca borrar sistemas, lee la spec de sistemas y deja la de notificaciones donde está.
+
+No es un invento mío. Las skills de Claude Code usan el mismo truco: al empezar solo se carga una línea que describe cada skill, y el resto únicamente cuando hace falta.
+
+Como el junior: no se lee la wiki entera, pero sabe dónde mirar.
+
+## docs/: donde vive la verdad del proyecto
+
+Si el `AGENTS.md` es el mapa, `docs/` es el territorio. En heads-up tiene tres piezas.
+
+### El glosario: hablar el mismo idioma
+
+¿Qué es una "suscripción"? ¿Y una "dependencia"? ¿Son lo mismo?
+
+En heads-up, si la API usa la base de datos, decimos que la API está *suscrita* a la base de datos. Nunca decimos que "depende" de ella. Parece un detalle, pero si el agente usa una palabra en el código, otra en la interfaz y una tercera en los tests, tienes tres conceptos donde había uno.
+
+Por eso el [glosario](https://github.com/danitome24/heads-up/blob/9106694a85a02083b761948d10a34aa189de4d8f/docs/glossary.md) tiene una columna clave: **"No confundir con / no usar"**. Para *Subscription* pone "dependency, follow, watch". Para *Audience*, la gente que tiene que enterarse de algo, pone "mailing list".
+
+### Las specs: el qué, no el cómo
+
+Una spec describe cómo se comporta la app, no cómo está programada. Y nada quita dudas como un ejemplo con nombres.
+
+La spec de [quién tiene que enterarse](https://github.com/danitome24/heads-up/blob/9106694a85a02083b761948d10a34aa189de4d8f/docs/specs/who-needs-to-know.md), el corazón de la app, lo hace así. La API está suscrita a la base de datos. Checkout está suscrito a la API. Ana está suscrita a Checkout.
+
+¿Se cae la base de datos? Ana no se entera.
+
+¿Por qué? Porque el impacto solo llega a un salto, nunca en cadena. Si Checkout necesita saber lo que pasa en la base de datos, tiene que suscribirse directamente. Una regla así, sin el ejemplo, se interpreta de cinco formas distintas. Con el ejemplo, de una.
+
+### Las decisiones: para no volver a discutirlas
+
+Un ADR (Architecture Decision Record) es una nota corta que explica una decisión: qué se decidió, por qué y qué se descartó.
+
+El [ADR 0001](https://github.com/danitome24/heads-up/blob/9106694a85a02083b761948d10a34aa189de4d8f/docs/decisions/0001-tech-stack.md) de heads-up decide el stack. Laravel con React, Postgres y Docker. Y explica por qué no Node: colas, correo, workers y ORM habría que montarlos con librerías sueltas, y Laravel los trae de serie.
+
+¿Para qué sirve esto con un agente? Para que no te proponga, en la tarea 14, migrar las colas a Redis "porque es más escalable". Ya se pensó. Está escrito.
+
+## La documentación también la escribe tu agente de código
+
+En la [primera PR de funcionalidad](https://github.com/danitome24/heads-up/pull/17), la de crear y borrar sistemas, el agente cambió dos documentos además del código.
+
+Actualizó la spec para dejar escrito que borrar un sistema exige teclear su nombre. Y rellenó la sección de arquitectura que estaba vacía: qué capas hay y quién puede depender de quién.
+
+No fue magia. El `AGENTS.md` dice que una tarea no está terminada si cambia el comportamiento y la doc no se actualiza. Y también: si una decisión contradice `docs/` o no está cubierta, para y pregunta.
+
+Así que `docs/` no es documentación que se escribe una vez y se pudre. Es lo que el agente lee antes de empezar y lo que deja al día cuando acaba.
+
+## Antes de pedirle código, escribe lo que sabes
+
+La tentación es abrir el chat y pedir "créame un sistema de notificaciones". Y el agente lo hará. Con sus palabras, sus reglas y sus suposiciones.
+
+¿Quién se entera cuando se cae algo? ¿Uno o veinte avisos por persona? ¿Se avisa a quien publica la incidencia? Si no lo has escrito, el agente lo decide por ti. Y lo decide distinto cada vez.
+
+Antes de una sola línea de código, heads-up tenía un glosario, seis specs y tres ADRs. No es burocracia. Es la mesa preparada.
+
+En el siguiente post vamos a por la otra mitad: qué pasa cuando el agente dice "hecho" y no lo está. Porque las instrucciones se ignoran. Los tests en rojo, no.
+
+Mientras tanto, abre tu `AGENTS.md`. ¿Cuántas líneas tiene? ¿Y cuántas necesita de verdad?
