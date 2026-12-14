@@ -1,0 +1,94 @@
+---
+title: "Una issue, una sesión, un PR: cómo repartir el trabajo a tu agente de código"
+publishedAt: "2026-12-15"
+summary: "Las conversaciones largas con tu agente de código acaban perdiendo el hilo. En Leash cada tarea es una issue, una sesión y un PR. Cuarto post de la serie."
+category: "AI"
+---
+
+¿Cuánto dura tu conversación más larga con un agente de código? ¿Dos horas? ¿Un día entero, con el mismo chat abierto "porque ya tiene todo el contexto"?
+
+Te cuento un secreto. Ese chat no tiene todo el contexto. Tiene demasiado.
+
+Volvamos a nuestro junior, el que llega cada mañana sin recordar nada. Ya tiene la mesa preparada y alguien que le dice "esto no está terminado". Falta decidir algo más básico: qué le das para hacer cada día.
+
+## El chat eterno
+
+Pasa así. Empiezas pidiendo el login. Luego, ya que estás, un ajuste en el registro. Después un bug que has visto por el camino. Y un refactor que "ya que tocamos esto".
+
+Tres horas después el agente mezcla decisiones del login con las del bug. Recupera una idea que descartasteis hace una hora. Y tú ya no sabes qué cambios van juntos ni por qué se hicieron.
+
+No es que el agente sea torpe. Es que su contexto es una mesa con espacio limitado, y la has llenado de papeles de cinco tareas distintas. Cuando busca el que importa, encuentra otro.
+
+Y lo peor no es eso. Lo peor es que cuando cierras el chat, todo lo que se decidió ahí desaparece. ¿Por qué el botón está a la derecha? ¿Por qué se descartó la caché? Estaba en la conversación. Ya no está en ningún sitio.
+
+## Una issue, una sesión, un PR
+
+En [Leash](https://github.com/danitome24/leash) la regla es corta: **una issue, una sesión, un PR**. Cada pieza tiene un trabajo distinto.
+
+**La issue dice qué hay que hacer.** Qué, por qué y cuándo está terminado. Es la tarjeta que le dejas al junior encima de la mesa por la mañana. Una sola tarjeta.
+
+**La sesión es el turno de trabajo.** Empieza limpia, con el `AGENTS.md`, la issue y los documentos que la issue señala. Nada más. Cuando acaba la tarea, la sesión se cierra y no se reutiliza para la siguiente.
+
+**El PR explica qué se hizo y por qué.** Es el parte de relevo. Como en un hospital: la enfermera del turno de noche no le cuenta a la de mañana todo lo que habló durante ocho horas. Le deja por escrito lo que importa. Qué se hizo, qué se descartó y qué queda pendiente.
+
+Fíjate en lo que no aparece: memoria del agente entre sesiones, ficheros de tareas, planes guardados en algún sitio. La issue, git y el PR ya hacen ese trabajo. Y los lees tú también, no solo el agente.
+
+## Cómo es una buena issue para un agente de código
+
+Una issue para un agente no es un "arregla lo del login". Es una tarjeta que se entiende sin preguntar nada.
+
+Mira la [issue #15](https://github.com/danitome24/heads-up/issues/15) de heads-up, la demo de la serie. Calcula quién tiene que enterarse cuando algo falla. Tiene tres partes.
+
+Un enlace a la spec que implementa y la decisión que la respalda. Un alcance de tres líneas. Y unos criterios de aceptación que se pueden comprobar: el ejemplo de la spec, con Luis, Pere, Ana y Marta, tiene que convertirse en un test y dar exactamente el resultado esperado.
+
+También dice de qué depende: de la #12 y la #13. Así nadie empieza a construir el tejado antes que las paredes.
+
+¿Notas lo que no tiene? No explica cómo programarlo. El cómo es trabajo del agente. Tú decides el qué.
+
+## La sesión empieza planificando
+
+Cuando arrancas una sesión y le dices "trabaja en la #15", el agente no toca código. Empieza en modo plan: lee la issue, lee la spec y propone cómo lo va a hacer, con un nivel de riesgo.
+
+Ahí está tu primer punto de control. Cinco minutos leyendo un plan te ahorran una hora revisando código que iba en la dirección equivocada.
+
+Y si el plan es enorme, es una señal. Una issue que no cabe en una sesión son dos issues. El agente lo dice y propone cómo partirla. Mejor descubrirlo ahí que a mitad del trabajo, con el contexto lleno y la tarea a medias.
+
+## El PR como memoria del proyecto
+
+Ahora mira el [PR #24](https://github.com/danitome24/heads-up/pull/24), el que cierra la #15. Tiene una sección que casi nadie escribe: **"Ruled out"**, lo que se descartó.
+
+Ahí el agente dejó escrito que no iba a mostrar la lista de afectados en la interfaz, porque la spec no decía dónde. Que no creaba un ADR nuevo porque ya había uno que cubría el diseño. Y una nota para la siguiente tarea: la issue de notificaciones tendrá que explicar en cada correo por qué te llega.
+
+Esa nota es el parte de relevo funcionando. La sesión que trabajó en la #16 no recordaba nada de la #15. No le hizo falta. Lo tenía escrito en el PR, y en el [PR #25](https://github.com/danitome24/heads-up/pull/25) cada correo explica por qué te llega.
+
+Y cierra con el riesgo (bajo: solo lectura, sin migraciones) y el resultado de `scripts/check.sh`. Si lo revisas dentro de seis meses, no necesitas acordarte de nada. Está todo ahí.
+
+## Lo que ganas: trabajo en paralelo
+
+Aquí viene lo interesante. Si cada tarea vive en su propia sesión y su propia rama, ¿qué te impide tener varias a la vez?
+
+Nada, salvo que todas pisen la misma carpeta. Si tres agentes editan los mismos ficheros a la vez, es como poner a tres juniors a escribir en el mismo folio.
+
+Para eso están los worktrees de git: varias copias de trabajo del mismo repo, cada una con su rama, que comparten historia. Tres mesas en la misma oficina. Y Claude Code los monta por ti:
+
+```bash
+claude --worktree 14-maintenances
+```
+
+Ese comando crea el worktree, abre la sesión dentro y no tienes que acordarte de ninguna ruta. Le dices "trabaja en la #14", abres otra terminal y repites con la #13. Cuando el PR está fusionado, esa mesa ya no pinta nada y la puedes recoger.
+
+La tarde del 13 de diciembre, heads-up cerró seis issues y un ADR en unos 80 minutos. Incidencias, suscripciones y mantenimientos avanzaron a la vez, cada uno en su worktree. Sus tres PRs se fusionaron con cuatro minutos de diferencia. El de mantenimientos lo cuenta en su descripción: se rebasó sobre los otros dos y los conflictos eran solo líneas añadidas.
+
+Con un chat eterno esto es imposible. Una sola conversación no puede estar en tres sitios a la vez. Tres sesiones pequeñas, sí.
+
+Pero ojo, que tu papel cambia. Ya no escribes código ni vigilas el chat. Escribes issues, apruebas planes y revisas PRs. Pasas de junior con prisa a jefe de equipo. Y eso tiene su propio cuello de botella: tu capacidad de revisar.
+
+## Cierra el chat
+
+La próxima vez que tengas una conversación con tu agente que dura más que una reunión, pregúntate qué estás haciendo en realidad. ¿Una tarea o cinco?
+
+Si son cinco, son cinco issues. Ciérralo, escríbelas y empieza de cero. Tu agente no echará de menos nada. Lo que importaba ya estaba escrito, o debería estarlo.
+
+En el siguiente post vamos a ese cuello de botella: cómo revisar lo que hace tu agente sin leerte cada línea, usando el riesgo de cada cambio para decidir cuánto mirar.
+
+Mientras tanto, cuéntame: ¿cuál es la conversación más larga que has tenido abierta con tu agente? ¿Y cuántas tareas había dentro?
