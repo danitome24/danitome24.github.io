@@ -1,0 +1,76 @@
+---
+title: "Tu agente de código no decide cuándo ha terminado"
+publishedAt: "2026-12-14"
+summary: "Tu agente de código dice \"hecho\" y no lo está. La solución no es pedirle que ejecute los tests, es impedirle parar mientras fallen. Tercer post de la serie Leash."
+category: "AI"
+---
+
+"Listo. He implementado la funcionalidad y todo funciona correctamente."
+
+Lanzas los tests. Cuatro en rojo. El linter se queja de dos ficheros. Y el tipado ni compila.
+
+¿Te suena? Tu agente de código no te ha mentido. Simplemente ha decidido que había terminado. Y el problema es justo ese: **que lo decida él**.
+
+En el [post anterior](/blog/leash-lo-que-tu-agente-deberia-leer-antes-de-tocar-codigo) le preparamos la mesa a nuestro junior. Hoy toca la otra mitad: qué pasa cuando dice "hecho".
+
+## "Ejecuta los tests antes de acabar"
+
+La reacción obvia es añadir una línea al `AGENTS.md`: "antes de terminar, ejecuta siempre los tests".
+
+Y funciona. Un rato. En una sesión larga, con cuarenta ficheros leídos y tres cambios de rumbo, esa línea compite con todo lo demás que hay en su contexto. A veces gana. A veces no.
+
+Piensa en una fábrica. Puedes colgar un cartel que diga "revisa cada pieza antes de enviarla". O puedes poner un control de calidad en la cinta, y la pieza que no pasa no sale. El cartel depende de que alguien lo lea. El control, no.
+
+Esa es la regla central de [Leash](https://github.com/danitome24/leash): **las instrucciones se ignoran, los controles no.** Si una máquina puede comprobarlo, no se lo pidas al agente.
+
+## Un solo comando que define qué es "hecho"
+
+Todo empieza por `scripts/check.sh`: la definición de "terminado" del proyecto, escrita en algo que se puede ejecutar. El de [heads-up](https://github.com/danitome24/heads-up/blob/006164b257fd7c4ea1b5c393b564c2bf406b6f40/scripts/check.sh), la app de la demo, hace esto (resumido):
+
+```bash
+run vendor/bin/pint --parallel --test        # estilo de PHP
+run vendor/bin/phpstan analyse               # análisis estático
+run npm run --silent check                   # lint y formato del frontend
+run npm run --silent types:check             # TypeScript
+run npm run --silent build                   # build de assets
+run php artisan test                         # tests, contra Postgres
+```
+
+Si falla un paso, falla el script. No hay "casi".
+
+Lo importante no son las herramientas. Es que **lo ejecutan tres actores con el mismo comando**: el agente, el CI y tú. Si cada uno comprueba algo distinto, tienes tres definiciones de "hecho", y el agente siempre elegirá la más cómoda.
+
+## El hook Stop: la puerta que no se abre
+
+Claude Code tiene *hooks*, scripts que se ejecutan solos en momentos concretos de la sesión. Uno se llama `Stop` y salta justo cuando el agente cree que ha terminado.
+
+Ahí Leash pone la puerta. El [hook](https://github.com/danitome24/heads-up/blob/006164b257fd7c4ea1b5c393b564c2bf406b6f40/.claude/hooks/verify.sh) ejecuta `check.sh`. Si pasa, el agente para. Si falla, el hook sale con código 2, que en Claude Code significa "todavía no puedes parar". El agente recibe esto junto con el error:
+
+```text
+Verification (scripts/check.sh) failed. The task is not done.
+Fix the errors without modifying tests to make them pass. Attempt 1/3.
+```
+
+Y sigue trabajando, sin que tú escribas nada. El agente no tiene que acordarse de revisar la pieza: la pieza vuelve sola a su mesa.
+
+Fíjate en "sin modificar los tests para que pasen". Es la trampa más tentadora, y una máquina no puede detectarla. Por eso va escrita, y es una de las dos únicas reglas no automatizables del `AGENTS.md` de heads-up.
+
+### Una correa, no una jaula
+
+¿Y si no sabe arreglarlo? Tras tres intentos fallidos, el hook le deja parar y te avisa. Tres vueltas bastan para un typo o un test mal montado. Si a la tercera sigue en rojo, el problema suele ser otro: una decisión poco clara, un entorno roto. Eso lo miras tú.
+
+Por eso se llama Leash. El agente corre solo, pero hasta donde llega la correa.
+
+## El formato, ni lo menciones
+
+¿Comillas simples o dobles? Discutirlo con un agente es perder el tiempo. Leash tiene un segundo hook, `PostToolUse`, que formatea cada fichero en cuanto el agente lo edita. No bloquea ni opina. Cuando el agente llegue a la puerta, el formato ya estará bien.
+
+## Verde no significa correcto
+
+Ahora el giro. La puerta solo comprueba lo que le has enseñado a comprobar. Si los tests no cubren un caso, el agente pasará con ese caso roto y una sonrisa. Unos tests en verde dicen que el código hace lo que los tests esperan. No lo que tú querías.
+
+Así que la pregunta no es "¿tengo un hook Stop?". Es "¿qué sigo revisando a ojo que podría revisar una máquina?". Repasa tu `AGENTS.md` línea a línea. ¿Cuántas instrucciones podrían ser un linter, un test o un paso más en `check.sh`?
+
+Lo que no se pueda automatizar es tu trabajo de verdad. Pero antes de llegar a la revisión falta una pieza: qué le das al agente para trabajar. En el siguiente post vemos por qué cada tarea debería ser una issue, una sesión y un PR, y no un chat eterno.
+
+Mientras tanto, cuéntame: ¿qué es lo primero que meterías en tu `check.sh` mañana?
