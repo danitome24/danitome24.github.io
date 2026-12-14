@@ -10,6 +10,9 @@ const navItems = {
   "/blog": {
     name: "Blog",
   },
+  "/projects": {
+    name: "Projects",
+  },
 };
 
 export function Navbar() {
