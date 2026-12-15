@@ -37,4 +37,12 @@ export const projects: Project[] = [
       { label: "GitHub", href: "https://github.com/danitome24/testigo.xyz" },
     ],
   },
+  {
+    name: "CabalgatApp",
+    year: "2020",
+    description:
+      "Web app to organise the gifts for a Three Kings parade. Volunteers register each gift by street, streets are grouped into routes, and at the end of the campaign it exports per-route listings and keeps the history of past years.",
+    stack: ["Laravel", "Angular", "MySQL", "Docker"],
+    links: [],
+  },
 ];
