@@ -4,6 +4,8 @@ export type Metadata = {
   summary: string;
   category: string;
   image?: string;
+  series?: string;
+  seriesPart?: string;
 };
 
 export type Post = {
