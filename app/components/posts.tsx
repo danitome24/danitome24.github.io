@@ -57,6 +57,13 @@ export function BlogPosts({ posts }: { posts: Post[] }) {
               {formatDate(post.metadata.publishedAt, false)}
             </p>
             <p className="text-neutral-900 dark:text-neutral-100 tracking-tight">
+              {post.metadata.series && (
+                <span className="font-semibold text-neutral-900 dark:text-white whitespace-nowrap">
+                  {post.metadata.series}
+                  {post.metadata.seriesPart && ` #${post.metadata.seriesPart}`}
+                  {": "}
+                </span>
+              )}
               {post.metadata.title}
             </p>
           </div>
