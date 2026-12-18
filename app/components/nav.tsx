@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const navItems = {
   "/": {
@@ -25,7 +26,7 @@ export function Navbar() {
 
   return (
     <header className="-ml-[8px] mb-10 tracking-tight">
-      <div className="lg:sticky lg:top-20">
+      <div className="lg:sticky lg:top-20 flex items-start justify-between">
         <nav
           className="flex flex-row items-start relative px-0 pb-0 fade md:overflow-auto scroll-pr-6 md:relative"
           id="nav"
@@ -46,6 +47,7 @@ export function Navbar() {
             })}
           </div>
         </nav>
+        <ThemeToggle />
       </div>
     </header>
   );

@@ -8,6 +8,7 @@ import { Navbar } from "@/components/nav";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Footer from "@/components/footer";
+import { themeScript } from "@/components/theme-toggle";
 import { baseUrl } from "@/app/sitemap";
 
 export const metadata: Metadata = {
@@ -73,12 +74,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={cx(
         "text-black bg-white dark:text-white dark:bg-black",
         outfit.className,
         GeistMono.variable,
       )}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="antialiased max-w-xl mx-4 mt-8 lg:mx-auto">
         <a
           href="#content"
