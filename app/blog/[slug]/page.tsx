@@ -43,11 +43,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime,
       url: `${baseUrl}/blog/${post.slug}`,
+      images: [
+        {
+          url: `/blog/${post.slug}/og.png`,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [`/blog/${post.slug}/og.png`],
     },
   };
 }
@@ -73,7 +82,7 @@ export default async function Blog({ params }: Props) {
             datePublished: post.metadata.publishedAt,
             dateModified: post.metadata.publishedAt,
             description: post.metadata.summary,
-            image: `${baseUrl}/blog/${post.slug}/opengraph-image`,
+            image: `${baseUrl}/blog/${post.slug}/og.png`,
             url: `${baseUrl}/blog/${post.slug}`,
             author: {
               "@type": "Person",
