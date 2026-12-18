@@ -1,4 +1,4 @@
-import Link from "next/dist/client/link";
+import Link from "next/link";
 
 export default function About() {
   return (
@@ -9,7 +9,7 @@ export default function About() {
         </h1>
       </div>
 
-      <div className="space-y-4 text-lg leading-relaxed text-neutral-300">
+      <div className="space-y-4 text-lg leading-relaxed text-neutral-700 dark:text-neutral-300">
         <p>
           I&apos;m Daniel Tomé, a software engineer from Spain. I build
           education platforms and backend systems that help organizations scale.
@@ -27,11 +27,11 @@ export default function About() {
           learning about agentic AI, how autonomous systems can improve
           workflows and decision-making.
         </p>
-        <p className="text-neutral-300">
+        <p>
           Reach out:{" "}
           <Link
             href="mailto:danieltomefer@gmail.com"
-            className="underline hover:text-neutral-100 transition"
+            className="underline hover:text-neutral-900 dark:hover:text-neutral-100 transition"
           >
             danieltomefer@gmail.com
           </Link>

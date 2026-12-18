@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode follows the .dark class on <html> (set by the theme script). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 ::selection {
   background-color: #47a3f3;
   color: #fefefe;
@@ -20,6 +23,10 @@
 html {
   min-width: 360px;
   letter-spacing: 0.03em;
+  color-scheme: light;
+}
+
+html.dark {
   color-scheme: dark;
 }
 
@@ -51,7 +58,7 @@ html {
 }
 
 .prose pre {
-  @apply bg-neutral-900 rounded-lg overflow-x-auto border border-neutral-900 py-2 px-3 text-sm;
+  @apply bg-neutral-900 text-neutral-100 rounded-lg overflow-x-auto border border-neutral-900 py-2 px-3 text-sm;
 }
 
 .prose code {
@@ -59,7 +66,7 @@ html {
 }
 
 .prose :not(pre) > code {
-  @apply font-mono text-[0.875em] text-neutral-100 bg-neutral-800/70 border border-neutral-700/60 rounded-md px-1.5 py-0.5;
+  @apply font-mono text-[0.875em] text-neutral-900 bg-neutral-100 border border-neutral-300 rounded-md px-1.5 py-0.5 dark:text-neutral-100 dark:bg-neutral-800/70 dark:border-neutral-700/60;
 }
 
 .prose pre code {
@@ -78,11 +85,11 @@ html {
 }
 
 .prose p {
-  @apply my-4 text-neutral-200;
+  @apply my-4 text-neutral-800 dark:text-neutral-200;
 }
 
 .prose li {
-  @apply my-1 text-neutral-200;
+  @apply my-1 text-neutral-800 dark:text-neutral-200;
 }
 
 .prose h1 {
@@ -110,7 +117,7 @@ html {
 }
 
 .prose blockquote {
-  @apply border-l-2 border-neutral-500 pl-4 my-4 text-neutral-300 not-italic;
+  @apply border-l-2 border-neutral-500 pl-4 my-4 text-neutral-700 dark:text-neutral-300 not-italic;
 }
 
 .prose > :first-child {
@@ -119,12 +126,8 @@ html {
   margin-bottom: 1.25em !important;
 }
 
-pre::-webkit-scrollbar {
-  display: none;
-}
-
 pre {
-  scrollbar-width: none;
+  scrollbar-width: thin;
 }
 
 /* Remove Safari input shadow on mobile */
@@ -135,10 +138,18 @@ input[type="email"] {
 }
 
 table {
-  display: block;
-  max-width: fit-content;
-  overflow-x: auto;
   white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .title {

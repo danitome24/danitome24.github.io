@@ -7,6 +7,8 @@ function ArrowIcon() {
       height="12"
       viewBox="0 0 12 12"
       fill="none"
+      aria-hidden="true"
+      focusable="false"
       xmlns="http://www.w3.org/2000/svg"
     >
       <path
@@ -29,7 +31,8 @@ export default function Footer() {
             href="/rss"
           >
             <ArrowIcon />
-            <p className="ml-2 h-7">rss</p>
+            <span className="ml-2 h-7">rss</span>
+            <span className="sr-only"> (opens in a new tab)</span>
           </Link>
         </li>
         <li>
@@ -40,7 +43,8 @@ export default function Footer() {
             href="https://www.linkedin.com/in/daniel-tome-fernandez/"
           >
             <ArrowIcon />
-            <p className="ml-2 h-7">in</p>
+            <span className="ml-2 h-7">linkedin</span>
+            <span className="sr-only"> (opens in a new tab)</span>
           </Link>
         </li>
         <li>
@@ -51,7 +55,8 @@ export default function Footer() {
             href="https://x.com/danitome24"
           >
             <ArrowIcon />
-            <p className="ml-2 h-7">X</p>
+            <span className="ml-2 h-7">X</span>
+            <span className="sr-only"> (opens in a new tab)</span>
           </Link>
         </li>
         <li>
@@ -62,7 +67,8 @@ export default function Footer() {
             href="https://github.com/danitome24"
           >
             <ArrowIcon />
-            <p className="ml-2 h-7">github</p>
+            <span className="ml-2 h-7">github</span>
+            <span className="sr-only"> (opens in a new tab)</span>
           </Link>
         </li>
       </ul>

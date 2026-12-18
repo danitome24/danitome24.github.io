@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 const COLORS = [
   {
@@ -81,6 +81,7 @@ function splitWord(word: string, tokens: string[]) {
 }
 
 export default function TokenVisualizer() {
+  const inputId = useId();
   const [input, setInput] = useState(DEFAULT_TEXT);
   const [tokens, setTokens] = useState<string[]>(() =>
     naiveTokenize(DEFAULT_TEXT),
@@ -92,13 +93,17 @@ export default function TokenVisualizer() {
 
   return (
     <div className="my-8 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 not-prose">
-      <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-3">
+      <label
+        htmlFor={inputId}
+        className="block text-sm text-zinc-600 dark:text-zinc-400 mb-3"
+      >
         Escribe una frase y mira cómo la divide el modelo:
-      </p>
+      </label>
 
       {/* Input */}
       <div className="flex gap-2 mb-4">
         <input
+          id={inputId}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -107,10 +112,11 @@ export default function TokenVisualizer() {
           placeholder="Escribe algo..."
         />
         <button
+          type="button"
           onClick={handleTokenize}
           className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
         >
-          Tokenizar ↗
+          Tokenizar
         </button>
       </div>
 
@@ -131,7 +137,7 @@ export default function TokenVisualizer() {
       </div>
 
       {/* Stats */}
-      <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">
+      <p className="text-xs text-zinc-600 dark:text-zinc-400 mb-4" aria-live="polite">
         <span className="font-semibold text-zinc-700 dark:text-zinc-300">
           {tokens.length}
         </span>{" "}
@@ -140,7 +146,7 @@ export default function TokenVisualizer() {
       </p>
 
       {/* Disclaimer */}
-      <p className="text-xs text-zinc-500 dark:text-zinc-400 border-t border-zinc-200 dark:border-zinc-700 pt-3">
+      <p className="text-xs text-zinc-600 dark:text-zinc-400 border-t border-zinc-200 dark:border-zinc-700 pt-3">
         <span className="text-zinc-600 dark:text-zinc-300 font-semibold">
           Disclaimer:
         </span>{" "}

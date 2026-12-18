@@ -61,7 +61,7 @@ export default async function Blog({ params }: Props) {
   }
 
   return (
-    <section>
+    <section lang={post.metadata.lang || "es"}>
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -91,7 +91,7 @@ export default async function Blog({ params }: Props) {
             {formatDate(post.metadata.publishedAt)}
           </p>
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            {post.readingTime} min read
+            <span lang="en">{post.readingTime} min read</span>
           </p>
           <span className="text-xs px-2 py-0.5 rounded-full border border-neutral-300 text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
             {post.metadata.category}

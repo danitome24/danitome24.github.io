@@ -19,14 +19,17 @@ export function DraftPosts() {
         .map((post) => (
           <Link
             key={post.slug}
-            className="flex flex-col space-y-1 mb-4 transition-transform duration-200 hover:translate-x-1 opacity-60"
+            className="flex flex-col space-y-1 mb-4 transition-transform duration-200 motion-safe:hover:translate-x-1 opacity-60"
             href={`/drafts/${post.slug}`}
           >
             <div className="w-full flex flex-col md:flex-row space-x-0 md:space-x-2">
               <p className="text-neutral-600 dark:text-neutral-400 w-[100px] tabular-nums">
                 {formatDate(post.metadata.publishedAt, false)}
               </p>
-              <p className="text-neutral-900 dark:text-neutral-100 tracking-tight">
+              <p
+                className="text-neutral-900 dark:text-neutral-100 tracking-tight"
+                lang={post.metadata.lang || "es"}
+              >
                 {post.metadata.title}
                 <span className="ml-2 text-xs text-amber-500 dark:text-amber-400 font-mono uppercase tracking-wider">
                   draft

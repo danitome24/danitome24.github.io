@@ -20,12 +20,14 @@ function Table({ data }: { data: { headers: string[]; rows: string[][] } }) {
   ));
 
   return (
-    <table>
-      <thead>
-        <tr>{headers}</tr>
-      </thead>
-      <tbody>{rows}</tbody>
-    </table>
+    <div className="overflow-x-auto" role="region" aria-label="Table" tabIndex={0}>
+      <table>
+        <thead>
+          <tr>{headers}</tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+    </div>
   );
 }
 
@@ -125,7 +127,9 @@ function createHeading(level: number) {
 }
 
 const components = {
-  h1: createHeading(1),
+  // The page already renders the post title as the only <h1>,
+  // so a top-level heading inside the MDX becomes an <h2>.
+  h1: createHeading(2),
   h2: createHeading(2),
   h3: createHeading(3),
   h4: createHeading(4),
