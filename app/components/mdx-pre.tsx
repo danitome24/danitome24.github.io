@@ -25,12 +25,16 @@ export function PreClient(
         {children}
       </pre>
       <button
+        type="button"
         onClick={copyToClipboard}
-        className="absolute right-2 top-2 px-3 py-1 rounded bg-neutral-800 dark:bg-neutral-200 text-neutral-200 dark:text-neutral-800 text-sm opacity-0 group-hover:opacity-100 transition-opacity"
-        title="Copy code"
+        className="absolute right-2 top-2 px-3 py-1 rounded bg-neutral-800 dark:bg-neutral-200 text-neutral-200 dark:text-neutral-800 text-sm opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
+        aria-label="Copy code"
       >
         {copied ? "Copied!" : "Copy"}
       </button>
+      <span className="sr-only" role="status" aria-live="polite">
+        {copied ? "Code copied to clipboard" : ""}
+      </span>
     </div>
   );
 }

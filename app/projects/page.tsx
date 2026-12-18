@@ -20,7 +20,7 @@ export default function Projects() {
               <h2 className="text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
                 {project.name}
               </h2>
-              <span className="text-sm text-neutral-500 tabular-nums">
+              <span className="text-sm text-neutral-600 dark:text-neutral-400 tabular-nums">
                 {project.year}
               </span>
             </div>
@@ -49,10 +49,15 @@ export default function Projects() {
                     href={link.href}
                     target={external ? "_blank" : undefined}
                     rel={external ? "noopener noreferrer" : undefined}
-                    className="underline text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 transition"
+                    className="underline text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 transition"
                   >
                     {link.label}
-                    {external ? " ↗" : ""}
+                    {external && (
+                      <>
+                        <span aria-hidden="true"> ↗</span>
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </>
+                    )}
                   </Link>
                 );
               })}

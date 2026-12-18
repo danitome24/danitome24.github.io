@@ -6,6 +6,8 @@ export type Metadata = {
   image?: string;
   series?: string;
   seriesPart?: string;
+  /** BCP 47 language of the post content. Defaults to "es". */
+  lang?: string;
 };
 
 export type Post = {

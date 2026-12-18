@@ -34,7 +34,7 @@ export default async function Drafts({ params }: Props) {
   }
 
   return (
-    <section>
+    <section lang={post.metadata.lang || "es"}>
       <script
         type="application/ld+json"
         suppressHydrationWarning

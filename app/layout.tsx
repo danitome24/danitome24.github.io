@@ -80,13 +80,21 @@ export default function RootLayout({
       )}
     >
       <body className="antialiased max-w-xl mx-4 mt-8 lg:mx-auto">
-        <main className="flex-auto min-w-0 flex flex-col px-2 md:px-0">
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-black"
+        >
+          Skip to content
+        </a>
+        <div className="flex-auto min-w-0 flex flex-col px-2 md:px-0">
           <Navbar />
-          {children}
+          <main id="content" className="min-w-0">
+            {children}
+          </main>
           <Footer />
-          <Analytics />
-          <SpeedInsights />
-        </main>
+        </div>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
