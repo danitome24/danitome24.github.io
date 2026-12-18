@@ -37,7 +37,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: `${baseUrl}/og?title=Daniel%20Tom%C3%A9&summary=Software%20engineer%20building%20backend%20systems%2C%20Web3%2C%20and%20agentic%20AI`,
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Daniel Tomé",
       },
     ],
   },
@@ -46,9 +49,7 @@ export const metadata: Metadata = {
     title: "Daniel Tomé",
     description:
       "Software engineer from Spain. Building backend systems, exploring Web3, and developing agentic AI solutions.",
-    images: [
-      `${baseUrl}/og?title=Daniel%20Tom%C3%A9&summary=Software%20engineer%20building%20backend%20systems%2C%20Web3%2C%20and%20agentic%20AI`,
-    ],
+    images: ["/og.png"],
   },
   robots: {
     index: true,

@@ -48,7 +48,7 @@ export default async function Drafts({ params }: Props) {
             description: post.metadata.summary,
             image: post.metadata.image
               ? `${baseUrl}${post.metadata.image}`
-              : `${baseUrl}/og?title=${encodeURIComponent(post.metadata.title)}&summary=${encodeURIComponent(post.metadata.summary)}`,
+              : `${baseUrl}/og.png`,
             url: `${baseUrl}/blog/${post.slug}`,
             author: {
               "@type": "Person",
