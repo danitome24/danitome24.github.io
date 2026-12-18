@@ -1,0 +1,149 @@
+---
+title: "Cómo instalar Leash en un proyecto que ya existe, sin romper nada"
+publishedAt: "2026-12-18"
+summary: "No hace falta empezar un proyecto de cero para trabajar bien con tu agente de código. Cómo instalar Leash en un repo que ya existe, qué activar primero y cómo meterlo en tu día a día. Quinto y último post de la serie."
+category: "AI"
+series: "Leash"
+seriesPart: "5"
+---
+
+A lo largo de esta serie te he contado cada pieza de Leash con un proyecto que nace limpio. Glosario, specs y decisiones antes de la primera línea de código.
+
+Muy bonito. Pero tu proyecto no es así, ¿verdad?
+
+Tu proyecto tiene cuatro años, un `README` que nadie ha tocado desde que se escribió y tests que fallan "a veces". Puede que ni siquiera tenga `AGENTS.md`. O que tenga uno de 400 líneas que fue creciendo a base de sustos. Y no vas a pararlo todo una semana para ordenarlo.
+
+Buena noticia: no hace falta. Hoy toca instalar [Leash](https://github.com/danitome24/leash) en un proyecto que ya existe y adoptarlo poco a poco.
+
+## Al junior no le das las llaves el primer día
+
+Volvamos a nuestro junior, el brillante que cada mañana llega sin memoria.
+
+Cuando entra alguien nuevo en un equipo que ya funciona, no le cambias todos los procesos para recibirle. Le das un sitio, le explicas lo mínimo y le pones a alguien que revise su trabajo. Las llaves del local, el acceso a producción y las reuniones con clientes llegan después, cuando hace falta.
+
+Con Leash es igual. Tiene varias piezas, pero no necesitas todas el primer día. De hecho, si las metes todas de golpe en un proyecto con historia, lo más probable es que acabes desactivándolas por frustración.
+
+La regla de Leash lo dice claro: **añade piezas solo cuando las necesites**. Nada "por si acaso".
+
+## Instalar Leash: un comando que no pisa nada
+
+Desde la carpeta de tu proyecto:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/danitome24/leash/main/install.sh | bash -s -- --agent claude
+```
+
+Con `--agent` eliges tu agente: `claude`, `codex`, `copilot` o varios separados por comas. El CI lo detecta solo mirando tu remoto de git (GitHub o GitLab).
+
+Lo importante para un proyecto existente: **el instalador nunca sobrescribe nada**. Si ya tienes un `AGENTS.md`, lo deja como está y te avisa. Si ya tienes un `.claude/settings.json`, escribe la versión de Leash al lado como `settings.leash.json` y te toca fusionarlas. O pedírselo a tu agente, que para eso está.
+
+Ojo con esto último. Hasta que no fusiones ese fichero, la pieza más importante no está activa. Ahora vemos cuál.
+
+Mi consejo: instálalo en una rama, mira el `git status` y lee lo que ha añadido. Son ficheros de texto y scripts cortos. Nada que no puedas entender en diez minutos.
+
+## Día 1: el núcleo, y nada más
+
+De todo lo instalado, hay cuatro cosas que forman el núcleo. El resto puede esperar.
+
+### scripts/check.sh: cómo se sabe que algo funciona
+
+Es un script que verifica tu proyecto entero. Tests, tipos, linter. Lo que tú lanzarías antes de abrir una PR.
+
+Viene con ejemplos comentados para Node, Python y Go, y con un aviso: mientras no lo configures, no verifica nada. Si tu proyecto fuera, por ejemplo, este blog, quedaría algo así:
+
+```bash
+pnpm lint
+pnpm build
+```
+
+Dos líneas. Y aquí viene la primera decisión importante en un proyecto con historia: **empieza solo con lo que hoy pasa en verde**.
+
+¿Tienes tests que fallan "a veces"? Déjalos fuera por ahora. Si el check falla por culpa de algo que el agente no ha tocado, le estás pidiendo que arregle tu deuda técnica en cada tarea.
+
+Mejor un check pequeño que se cumple siempre que uno enorme que se ignora.
+
+### El Stop gate: el que dice "esto no está terminado"
+
+Este es el que hay que fusionar si ya tenías configuración. Es un hook que salta cada vez que el agente intenta dar la tarea por acabada.
+
+Lo que hace es simple. Formatea los ficheros cambiados y lanza `scripts/check.sh`. Si falla, el agente no puede parar: recibe el error y sigue trabajando. Al tercer intento fallido, te devuelve el control para que no se quede en bucle.
+
+### AGENTS.md: partas de cero o no
+
+Aquí cada proyecto llega distinto.
+
+Si no tenías `AGENTS.md`, Leash te deja una plantilla con los huecos marcados: qué es el proyecto, dónde está cada cosa, qué comandos hay y cuándo una tarea está terminada. No hace falta que la rellenes tú solo. Pídele al agente que explore el repo y haga un primer borrador, y luego corrígelo. Él sabe leer código rápido. Tú sabes qué es importante y qué no.
+
+Si ya tenías uno, Leash no lo toca. Puede que te funcione bien. O puede que sea de los que crecen a base de sustos, y en el [segundo post de la serie](/blog/leash-lo-que-tu-agente-deberia-leer-antes-de-tocar-codigo) vimos por qué eso te juega en contra. En ese caso, no lo reescribas a mano. Pídele al agente que lo convierta al formato de Leash.
+
+En los dos casos el destino es el mismo: menos de 100 líneas, y todo lo que ocupe más de dos o tres líneas, a `docs/`.
+
+Tampoco hace falta llenar `docs/` hoy. Un glosario con cinco términos ya es más de lo que tenía tu agente ayer.
+
+### El CI: el mismo check, fuera de tu máquina
+
+Leash añade un workflow que ejecuta el mismo `scripts/check.sh` en cada PR. Un solo script para el agente, para el CI y para ti. Si pasa en local, pasa en CI. Sin sorpresas.
+
+Con estas cuatro piezas ya tienes lo esencial: el agente sabe dónde está y no puede decir "hecho" sin estarlo.
+
+## La primera semana: una issue pequeña
+
+Ahora pruébalo con algo real. Pero no con la migración de la base de datos de usuarios.
+
+Busca una issue pequeña y aburrida. Un bug menor, un texto que cambiar, un refactor cubierto por tests. Escríbela bien: qué hay que hacer, por qué y cuándo se da por buena.
+
+Luego abre una sesión solo para esa issue. Con Claude Code, en su propio worktree:
+
+```bash
+claude --worktree 42-arreglar-fecha-del-footer
+```
+
+Y dile: "trabaja en la #42".
+
+Leash configura Claude Code para empezar en modo plan, así que el agente no toca nada todavía. Lee la issue, lee la doc y te propone un plan con un nivel de riesgo. Tú lo apruebas o lo corriges. A partir de ahí, le dejas trabajar.
+
+Fíjate en lo que **no** haces. No vigilas el chat. No le recuerdas que pase los tests. El gate se encarga.
+
+Cuando acaba, revisas. Empieza por los tests, que te dicen qué cree el agente que ha hecho. Luego el diff.
+
+## Lo que cambia en tu día a día
+
+Después de unas cuantas issues, el ritmo se asienta en un ciclo que se repite:
+
+```
+Issue  →  Plan  →  Implementar  →  Revisar  →  PR  →  Tú haces merge
+```
+
+Una issue, una sesión, una PR. Sin conversaciones de tres horas que pierden el hilo. Si mañana quieres saber por qué se hizo algo, está en la issue y en la PR, no en un chat que ya nadie encuentra.
+
+Y como cada sesión vive en su worktree, puedes tener dos o tres issues avanzando en paralelo mientras tú revisas la que acaba de terminar.
+
+Tu trabajo se desplaza. Pasas menos tiempo escribiendo prompts y más tiempo escribiendo issues y revisando. Que es, curiosamente, lo que hace cualquier persona senior con un equipo.
+
+## Cuándo añadir el resto de piezas
+
+Aquí está la parte que casi todo el mundo se salta. Las demás piezas de Leash no se activan por calendario. Se activan cuando aparece el problema que resuelven.
+
+¿Estás harto de corregir formato a mano o de aprobar el mismo comando veinte veces? Es el momento del formateador y de la lista de comandos bloqueados.
+
+¿Escribir la descripción de cada PR te da pereza? Ahí entra la skill `pr`, que revisa que la tarea cumple todo lo necesario y abre la PR por ti.
+
+¿Revisar se ha convertido en tu cuello de botella? La skill `review` lanza un revisor con contexto limpio, que no ha escrito el código y por eso lo mira con otros ojos.
+
+¿`docs/` empieza a crecer y sospechas que ya no coincide con el código? `docs-sync` te dice qué se ha quedado viejo.
+
+Y una regla para todo lo demás: **si corriges lo mismo dos veces, automatízalo**. Un test, una regla del linter, un hook. Solo si no hay forma de automatizarlo, añades una línea a "Lessons learned" en el `AGENTS.md`.
+
+Así el `AGENTS.md` no crece a base de sustos, lo acabes de crear o lleve años ahí.
+
+## No esperes a tener el proyecto perfecto
+
+Es fácil pensar que esto es para proyectos nuevos, con la casa ordenada desde el principio. Que el tuyo está demasiado desordenado para algo así.
+
+Es justo al revés. Cuanto más desordenado está un proyecto, más necesita el agente un mapa y alguien que le diga "esto no está terminado". En un proyecto limpio un agente se equivoca poco. En el tuyo es donde más rinde tener la correa puesta.
+
+No necesitas una semana. Necesitas un `check.sh` de dos líneas, un gate activo y una issue pequeña.
+
+Con esto cierro la serie. Tienes el porqué, las piezas y ahora el camino para meterlas en tu proyecto. Todo el código está en [Leash](https://github.com/danitome24/leash) y la demo completa en [heads-up](https://github.com/danitome24/heads-up).
+
+Y si lo pruebas en tu proyecto, cuéntame cómo te ha ido. Qué te ha servido, qué te ha sobrado y qué echas de menos.
