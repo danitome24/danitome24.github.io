@@ -1,7 +1,7 @@
 ---
 title: "Buenas prácticas de Claude Code: menos prompt y más configuración"
 publishedAt: "2026-12-28"
-summary: "Las buenas prácticas de Claude Code ya no van de escribir mejores prompts, sino de preparar el entorno. Las repaso una a una y te cuento qué hacía ya Leash y qué viene ahora."
+summary: "Las buenas prácticas de Claude Code ya no van de escribir mejores prompts, sino de preparar el entorno. Repaso las principales y te cuento qué hacía ya Leash y qué viene ahora."
 category: "AI"
 ---
 
@@ -47,11 +47,11 @@ Pero un 89 % no es un 100 %. Si hay algo que no puede pasar ni una vez, prohíbe
 
 ## Aislar: que un error no salga del proyecto
 
-Las reglas *deny* tienen un límite: solo miran el comando, no lo que pasa cuando se ejecuta.
+Las reglas *deny* tienen un límite: solo miran el texto del comando. Bloqueas `git checkout -- .` y `git checkout .`, que borra lo mismo, se cuela. Y tampoco ven lo que pasa cuando el comando se ejecuta.
 
-Piensa en `npm test`. Es inofensivo y lo vas a permitir siempre. Pero ejecuta tu código y el de todas tus dependencias. Si una viene con sorpresa, puede borrar ficheros de otra carpeta o enviar tus claves a un servidor. Y la regla solo ha visto `npm test`.
+Piensa en `npm test`. Parece inofensivo y lo vas a permitir siempre. Pero ejecuta tu código y el de todas tus dependencias. Si una viene con sorpresa, puede borrar ficheros de otra carpeta o enviar tus claves a un servidor. Y la regla solo ha visto `npm test`.
 
-Para eso sirve el sandbox: **no evita que algo falle, limita hasta dónde llega el daño**. Lo activas con `/sandbox`, y desde ese momento los comandos solo pueden escribir dentro del proyecto y necesitan permiso para conectarse a un sitio nuevo. Es el parque infantil: dentro puede liarla, pero no llega a la cocina.
+Para eso sirve el sandbox: **no evita que algo falle, limita hasta dónde llega el daño**. Lo activas con `/sandbox`, y desde ese momento los comandos solo pueden escribir dentro del proyecto y necesitan permiso para conectarse a un sitio nuevo. Además, tu regla `Read(/.env)` pasa a valer también para lo que ejecuten por dentro, dependencias incluidas. Es el parque infantil: dentro puede liarla, pero no llega a la cocina.
 
 No es infalible. Por defecto, los comandos aún pueden leer casi todo tu disco. Si quieres más distancia, lanza la sesión en la nube: el agente trabaja en otra máquina, con una copia del repo y sin tus ficheros.
 
@@ -64,7 +64,7 @@ Le encargas un botón para descargar facturas en PDF. Al rato te dice "hecho". �
 Cada comprobación responde a una pregunta distinta:
 
 - **¿Hace lo que pedí?** Antes de programar, el agente escribe los tests que definen "hecho": pulso el botón y se descarga la factura correcta. Tú los revisas y los bloqueas con una regla *deny*, para que no los cambie a su favor.
-- **¿He roto algo?** Un hook `Stop` lanza todos los tests cuando el agente quiere terminar. Si fallan, sigue trabajando.
+- **¿He roto algo?** Un hook `Stop` lanza los tests cuando el agente quiere terminar. Si fallan, sigue trabajando.
 - **¿Funciona de verdad?** Con `/verify`, el agente arranca la aplicación y prueba el botón, como harías tú.
 - **¿Está bien hecho?** `/code-review` revisa el código con un agente que no lo ha escrito y no ha visto la conversación.
 - **¿Puede llegar a producción si algo falla?** No, si proteges la rama principal y exiges que el CI esté en verde para fusionar.
@@ -87,7 +87,7 @@ Lo que viene ahora es apretar los tornillos. Esto **sigue pendiente**:
 
 **Afinar el `AGENTS.md`.** Ya era un índice de menos de 100 líneas. Toca quitar el mapa del repo y las mayúsculas, y añadir el motivo de cada regla.
 
-Está todo en el [milestone de mejoras](https://github.com/danitome24/leash/milestone/1), junto con los tests de aceptación protegidos, la skill `verify` y la guía de protección de rama. Si usas Leash hoy, añade ya `Edit(/scripts/check.sh)` y `Edit(/.leash/hooks/**)` a tus reglas *deny*. A partir de ahí, `check.sh` lo cambias tú.
+Está todo en el [milestone de mejoras](https://github.com/danitome24/leash/milestone/1), junto con los tests de aceptación protegidos, la skill `verify` y la guía de protección de rama. Si usas Leash hoy, añade ya `Edit(/scripts/check.sh)`, `Edit(/.leash/hooks/**)` y `Edit(/.claude/settings*.json)` a tus reglas *deny*. A partir de ahí, esos ficheros los cambias tú.
 
 ## Revisa tu propio proyecto
 
