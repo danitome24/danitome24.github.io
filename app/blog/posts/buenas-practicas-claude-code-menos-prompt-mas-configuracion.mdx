@@ -1,0 +1,96 @@
+---
+title: "Buenas prácticas de Claude Code: menos prompt y más configuración"
+publishedAt: "2026-12-28"
+summary: "Las buenas prácticas de Claude Code ya no van de escribir mejores prompts, sino de preparar el entorno. Repaso las principales y te cuento qué hacía ya Leash y qué viene ahora."
+category: "AI"
+---
+
+¿Cuántas veces le has escrito a tu agente "NUNCA hagas esto", en mayúsculas, y lo ha hecho?
+
+Quien haya tenido un niño pequeño en casa conoce la sensación. Puedes repetirle veinte veces que no meta los dedos en el enchufe. O puedes tapar el enchufe.
+
+Las buenas prácticas de Claude Code han ido justo por ahí. Hace unos días Lydia Hallie publicó [Rethinking Claude Code best practices](https://claude.dev/blog/rethinking-claude-code-best-practices/), donde repasa cómo trabaja hoy el equipo de Claude Code. Me puse a revisarlo con [Leash](https://github.com/danitome24/leash) al lado, el workflow que he creado para trabajar con agentes de IA.
+
+Y la verdad es que Leash va bien encaminado. Varias de las cosas que proponen ya las hacía, y de las que faltan he sacado una lista de mejoras que te cuento al final. Pero primero, vamos a ver en resumen qué buenas prácticas proponen.
+
+## Instrucciones: solo lo que no se ve en el código
+
+Abre tu `CLAUDE.md` o tu `AGENTS.md` y pregúntate, línea a línea, si el agente podría averiguarlo leyendo el código. Si puede, sobra. El mapa de carpetas es el ejemplo perfecto: caduca en cuanto mueves algo.
+
+En lo que quede, cambia las mayúsculas por el motivo. "NUNCA toques la API" no le aclara si puede añadir un campo. "No renombres los campos de la API, porque la app móvil los usa" sí.
+
+¿Y si de verdad es un nunca? Conviértelo en algo que lo impida: una regla *deny*, un hook o un paso del CI. "Nunca fusiones una PR" es una frase. `Bash(gh pr merge *)` en la lista *deny* es un enchufe tapado.
+
+## Aprobar: prohíbe solo lo que no puedas deshacer
+
+Claude Code puede pedirte permiso para cada comando. Parece lo más seguro, pero al décimo "sí" ya no estás leyendo lo que apruebas.
+
+Por eso ahora arranca en modo automático: otro modelo revisa los comandos por ti y frena los peligrosos. En una prueba de Anthropic frenó el 89 %. De las personas que aprobaban a mano, solo un 14 % se dio cuenta.
+
+Pero un 89 % no es un 100 %. Si hay algo que no puede pasar ni una vez, prohíbelo con una regla *deny* en `.claude/settings.json`:
+
+```json
+{
+  "permissions": {
+    "deny": [
+      "Read(/.env)",
+      "Bash(git * --hard*)",
+      "Bash(git checkout -- *)",
+      "Bash(git clean *)",
+      "Bash(gh pr merge *)"
+    ]
+  }
+}
+```
+
+¿Cómo sabes qué meter en la lista? Pregúntate si podrías deshacerlo. Un código malo se revierte. Una tarde de cambios sin commitear que se lleva un `git reset --hard`, no.
+
+## Aislar: que un error no salga del proyecto
+
+Las reglas *deny* tienen un límite: solo miran el texto del comando. Bloqueas `git checkout -- .` y `git checkout .`, que borra lo mismo, se cuela. Y tampoco ven lo que pasa cuando el comando se ejecuta.
+
+Piensa en `npm test`. Parece inofensivo y lo vas a permitir siempre. Pero ejecuta tu código y el de todas tus dependencias. Si una viene con sorpresa, puede borrar ficheros de otra carpeta o enviar tus claves a un servidor. Y la regla solo ha visto `npm test`.
+
+Para eso sirve el sandbox: **no evita que algo falle, limita hasta dónde llega el daño**. Lo activas con `/sandbox`, y desde ese momento los comandos solo pueden escribir dentro del proyecto y necesitan permiso para conectarse a un sitio nuevo. Además, tu regla `Read(/.env)` pasa a valer también para lo que ejecuten por dentro, dependencias incluidas. Es el parque infantil: dentro puede liarla, pero no llega a la cocina.
+
+No es infalible. Por defecto, los comandos aún pueden leer casi todo tu disco. Si quieres más distancia, lanza la sesión en la nube: el agente trabaja en otra máquina, con una copia del repo y sin tus ficheros.
+
+## Comprobar: que "hecho" no lo diga él
+
+Hasta aquí hemos evitado que el agente rompa cosas. Falta saber si ha hecho bien lo que le pediste.
+
+Le encargas un botón para descargar facturas en PDF. Al rato te dice "hecho". ¿Te lo crees? Si no has estado mirando, solo te queda leer todo el código o fiarte. **El objetivo es que no tengas que hacer ninguna de las dos**: que el trabajo te llegue ya comprobado.
+
+Cada comprobación responde a una pregunta distinta:
+
+- **¿Hace lo que pedí?** Antes de programar, el agente escribe los tests que definen "hecho": pulso el botón y se descarga la factura correcta. Tú los revisas y los bloqueas con una regla *deny*, para que no los cambie a su favor.
+- **¿He roto algo?** Un hook `Stop` lanza los tests cuando el agente quiere terminar. Si fallan, sigue trabajando.
+- **¿Funciona de verdad?** Con `/verify`, el agente arranca la aplicación y prueba el botón, como harías tú.
+- **¿Está bien hecho?** `/code-review` revisa el código con un agente que no lo ha escrito y no ha visto la conversación.
+- **¿Puede llegar a producción si algo falla?** No, si proteges la rama principal y exiges que el CI esté en verde para fusionar.
+
+Y protege también esas comprobaciones. Si el agente puede editar el script que decide si ha terminado, puede cambiarlo para que siempre diga que sí. Ponle otra regla *deny*, por ejemplo `Edit(/scripts/check.sh)`.
+
+En Leash, el hook `Stop` es la pieza central. Si quieres verlo por dentro, lo conté en [tu agente de código no decide cuándo ha terminado](/blog/leash-tu-agente-de-codigo-no-decide-cuando-ha-terminado).
+
+## Leash frente a estas buenas prácticas de Claude Code
+
+La base coincide. El hook `Stop`, un único script de comprobación (`check.sh`) para el agente, el CI y tú, y un revisor aparte que no ha escrito el código ya están en Leash, y funcionan hoy.
+
+Lo que viene ahora es apretar los tornillos. Esto **sigue pendiente**:
+
+**Proteger la propia puerta.** Hoy ninguna regla impide que el agente edite `check.sh` o el script del hook. Es como tapar el enchufe y dejar el destornillador al lado, así que es la primera de la lista.
+
+**Que un `check.sh` sin configurar falle.** Ahora avisa de que no ha comprobado nada, pero sale en verde. Mejor que bloquee hasta que lo configures.
+
+**Pasar al modo automático.** Hoy Leash obliga a empezar cada sesión en modo plan, y no deja que Claude Code arranque en automático. La idea es quitar esa obligación y planificar solo cuando la tarea lo pida.
+
+**Afinar el `AGENTS.md`.** Ya era un índice de menos de 100 líneas. Toca quitar el mapa del repo y las mayúsculas, y añadir el motivo de cada regla.
+
+Está todo en el [milestone de mejoras](https://github.com/danitome24/leash/milestone/1), junto con los tests de aceptación protegidos, la skill `verify` y la guía de protección de rama. Si usas Leash hoy, añade ya `Edit(/scripts/check.sh)`, `Edit(/.leash/hooks/**)` y `Edit(/.claude/settings*.json)` a tus reglas *deny*. A partir de ahí, esos ficheros los cambias tú.
+
+## Revisa tu propio proyecto
+
+Dos comandos para empezar hoy. `/doctor prompt-audit` te dice qué instrucciones te sobran, y `/permissions` te enseña qué permisos antiguos sigues teniendo.
+
+¿Cuál es la instrucción que más veces le has repetido a tu agente? Cuéntamela. Seguro que tiene tapa.
